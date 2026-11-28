@@ -1,8 +1,16 @@
 **English** | [中文](./README.md)
 
-# Make a Choice · Random decision selector
+# Make a Choice · Daily Tea Party
 
-A general decision tool with no runtime dependencies. Add options for drinks, food, activities or any other choice, then let the browser pick fairly.
+A random decision tool and a daily milk tea puzzle with no runtime dependencies. Add options for drinks, food, or activities and let the browser pick fairly, or work out the recipe of the day.
+
+## Daily Tea Party
+
+Open **今日茶会** from the homepage. Pick a tea, a milk, and a topping. You have up to seven attempts to crack one of 64 recipes. The notebook reports how many ingredients matched and how many possible recipes remain. Try changing one ingredient at a time to compare scores.
+
+The daily recipe changes at midnight Beijing time. Attempts and consecutive wins are saved in the current browser. You can play **自由练习** at any time for a fresh recipe without affecting your daily streak.
+
+![Daily Tea Party with the ingredient board and trial notebook](docs/screenshots/tea-daily.jpg)
 
 ## Run
 
@@ -38,3 +46,5 @@ node tests/selector-flow.cjs
 ```
 
 Browser tests require Playwright and Chrome; use `NODE_PATH` for an existing installation or `TEA_BROWSER=msedge` for Edge. Tests use temporary directories and isolated databases. Coverage includes uniform probability, Beijing day boundaries, CSV validation/import, administrator permissions, legacy data cleanup, anonymous completion deduplication, all seven modes, local lists/results, browser isolation, storage failures, source switching, direct text entry, legacy list compatibility and 320/390/768/1280px layouts. Physical motion sensors need testing on a real phone.
+
+Tea Party rule tests solve all 64 recipes within the attempt limit and check daily rotation and save validation.

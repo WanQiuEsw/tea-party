@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),{chromium}=require('playwright');
+const { dailyRecipe, recipes, maxAttempts } = require('../tea-game.js');
 const root=path.join(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'selector-browser-'));
 for(const file of fs.readdirSync(root).filter(f=>/\.(js|css|html|json)$/.test(f)&&!f.startsWith('.')))fs.copyFileSync(path.join(root,file),path.join(temp,file));
 fs.cpSync(path.join(root,'assets'),path.join(temp,'assets'),{recursive:true});
@@ -43,6 +44,47 @@ const server=spawn(process.execPath,['server.js'],{cwd:temp,env:{...process.env,
   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});assert.equal(await page.locator('.mode-switch button:visible').count(),8);assert.ok(await page.locator('#random-mode').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));await page.locator('#edit-custom-options').click();assert.ok(await page.locator('#custom-options-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().bottom<=innerHeight));await page.keyboard.press('Escape');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.locator('#source-tea').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.locator('#source-custom').click()}
   await page.setViewportSize({width:390,height:900});
   if(process.env.TEA_SCREENSHOT_DIR){await page.screenshot({path:path.join(process.env.TEA_SCREENSHOT_DIR,'selector-simple-custom.png'),fullPage:true});await page.locator('#source-tea').click();await page.screenshot({path:path.join(process.env.TEA_SCREENSHOT_DIR,'selector-tea.png'),fullPage:true});await page.locator('#source-custom').click()}
+  // Play the daily puzzle across reload and Beijing midnight without recording a selector completion.
+  await page.clock.setFixedTime('2026-11-28T15:59:00Z');
+  const openTeaGame = () => page.locator('#open-tea-game').click();
+  const remaining = () => page.locator('#tea-game-remaining').textContent();
+  const teaStatus = () => page.locator('#tea-game-status').textContent();
+  async function mix(recipe) {
+    for (const [slot, value] of recipe.entries()) {
+      await page.locator('#tea-recipe-form fieldset').nth(slot).locator('label').nth(value).click();
+    }
+    await page.locator('#tea-game-submit').click();
+  }
+  await openTeaGame();
+  assert.equal(await remaining(), '7');
+  assert.equal(await page.locator('#tea-game-candidates').textContent(), '64');
+  const answer = dailyRecipe('2026-11-28');
+  const miss = recipes.find(recipe => recipe !== answer);
+  await mix(miss);
+  await page.locator('#tea-game-log li').first().waitFor();
+  await page.locator('#tea-game-submit').click();
+  await page.waitForFunction(() => document.querySelector('#tea-game-status').textContent.includes('已经试过'));
+  assert.equal(await remaining(), '6');
+  await page.reload(); await ready(); await openTeaGame();
+  assert.equal(await remaining(), '6');
+  await mix(answer);
+  await page.locator('#tea-game-outcome').waitFor();
+  assert.match(await teaStatus(), /配方还原成功/);
+  assert.equal(await page.locator('#tea-game-streak').textContent(), '连续解出 1 天');
+  await page.locator('#tea-game-next').click();
+  assert.equal(await remaining(), '7');
+  await page.clock.setFixedTime('2026-11-28T16:00:00Z');
+  await page.locator('#tea-daily').click();
+  assert.match(await page.locator('#tea-game-date').textContent(), /2026-11-29/);
+  assert.equal(await remaining(), '7');
+  const nextAnswer = dailyRecipe('2026-11-29');
+  for (const recipe of recipes.filter(recipe => recipe !== nextAnswer).slice(0, maxAttempts)) await mix(recipe);
+  await page.locator('#tea-game-outcome').waitFor();
+  assert.match(await teaStatus(), /配方揭晓了/);
+  assert.equal(await page.locator('#tea-game-streak').textContent(), '连续解出 0 天');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#open-tea-game').evaluate(el => el === document.activeElement), true);
+  assert.equal(posts.length,7,'tea puzzle progress stays local');
   // A scratch request is not a completed choice until the foil is revealed.
   await page.locator('[name=reveal-speed][value=full]').check();await page.locator('#mode-scratch').click();
   await page.evaluate(()=>startScratch());assert.equal(posts.length,7);assert.equal(await page.locator('#source-tea').isDisabled(),true);
@@ -64,5 +106,5 @@ const server=spawn(process.execPath,['server.js'],{cwd:temp,env:{...process.env,
   await page.evaluate(()=>{const saved={...localState};delete saved.source;delete saved.customId;persistLocal(saved)});await page.reload();await ready();assert.equal(await page.locator('#source-custom').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#custom-options').inputValue(),'咖啡\n奶茶');
   await page.locator('#source-tea').click();await page.reload();await ready();assert.equal(await page.evaluate(()=>selectedBrand),teaBrand);assert.equal(await page.locator('#tea-entry').isVisible(),true);
   await page.evaluate(()=>localStorage.setItem(LOCAL_KEY,JSON.stringify({lists:[null],menus:[],options:[],history:[]})));await page.reload();await ready();assert.equal(await page.evaluate(()=>customLists.length),0);
-  assert.deepEqual(errors,[]);console.log('PASS: seven modes, local-only custom lists/results, isolated browsers, statistics, admin, storage failure and responsive layouts');
+  assert.deepEqual(errors,[]);console.log('PASS: seven selector modes, daily and practice puzzles, local storage, midnight rollover, admin and responsive layouts');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();const done=new Promise(r=>server.once('exit',r));server.kill();await done;fs.rmSync(temp,{recursive:true,force:true})});

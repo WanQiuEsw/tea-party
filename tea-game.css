@@ -1,0 +1,126 @@
+.quick-start {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.tea-game-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 5px 13px 5px 8px;
+  border: 1px solid #c49363;
+  border-radius: 15px;
+  background: #fff1de;
+  color: #5a382c;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tea-game-entry:hover { background: #ffe8cc; }
+.tea-game-entry img { width: 38px; height: 38px; object-fit: contain; }
+.tea-game-entry strong, .tea-game-entry small { display: block; line-height: 1.35; }
+.tea-game-entry small { color: #704d3e; font-size: 12px; }
+
+#tea-game {
+  width: min(820px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: clamp(14px, 3vw, 28px);
+  overflow: auto;
+  border-color: #c49363;
+  background: #fffbf3;
+  box-shadow: 7px 8px 0 #54322450;
+  color: #4f362b;
+  text-align: left;
+}
+
+.tea-game-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 44px 14px 14px;
+  border: 1px solid #eac9a8;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #ffe9cf, #fff2e7);
+}
+
+.tea-game-hero img { width: clamp(46px, 10vw, 86px); height: auto; flex: none; }
+.tea-game-hero h2 { margin: 0; font-size: clamp(23px, 4vw, 34px); line-height: 1.25; }
+.tea-game-hero p { margin: 4px 0 0; font-size: 13px; color: #694b3d; }
+#tea-game .close { top: 18px; right: 18px; color: #654133; border-radius: 50%; }
+#tea-game .close:hover { background: #744d2820; }
+
+.tea-game-modes, .tea-game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tea-game-modes { margin: 14px 0 7px; }
+.tea-game-modes button { border-color: #d7b797; background: #fff9f0; color: #634437; }
+.tea-game-modes button[aria-pressed="true"] { background: #694539; border-color: #694539; color: #fffaf2; }
+.tea-game-meta { justify-content: space-between; margin-bottom: 10px; color: #694b3d; font-size: 13px; }
+.tea-game-meta p { margin: 0; }
+.tea-game-meta strong { font-variant-numeric: tabular-nums; }
+.tea-game-board { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; align-items: start; }
+.tea-game-mix, .tea-game-notes { min-width: 0; padding: 12px; border: 1px solid #ead7c3; border-radius: 16px; background: #fffdf9; }
+.tea-game-mix form { display: grid; gap: 9px; }
+.tea-game-mix fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tea-game-mix legend { margin-bottom: 4px; padding: 0; font-size: 13px; font-weight: 700; }
+.tea-game-mix label { position: relative; min-width: 0; cursor: pointer; }
+.tea-game-mix label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.tea-game-mix label span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 44px;
+  padding: 4px 1px;
+  border: 1px solid #cad5b6;
+  border-radius: 9px;
+  background: #f3f6e9;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tea-game-mix fieldset:nth-child(2) span { background: #fff0db; border-color: #e5c699; }
+.tea-game-mix fieldset:nth-child(3) span { background: #faf0f4; border-color: #e5cdd8; }
+.tea-game-mix label input:checked + span { background: #695044; border-color: #695044; font-weight: 700; color: #fff; }
+.tea-game-mix label input:focus-visible + span { outline: 3px solid #7855c4; outline-offset: 2px; }
+.tea-game-mix .spin { margin: 3px 0 4px; padding: 8px; min-height: 44px; font-size: 16px; }
+.tea-game-mix .spin:disabled { cursor: default; }
+.tea-game-notes h3, #tea-game-outcome h3 { margin: 0; font-size: 16px; }
+.tea-game-notes p, #tea-game-outcome p { margin: 5px 0 0; font-size: 13px; }
+#tea-game-status, #tea-game-save-warning { color: #754a36; }
+#tea-game-log { list-style: none; margin: 6px 0 0; padding: 0; }
+#tea-game-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid #ecded0;
+  font-size: 12px;
+}
+
+#tea-game-log strong { flex: none; color: #5c3e30; }
+#tea-game-next { margin-top: 12px; }
+
+@media (max-width: 650px) {
+  .tea-game-board { grid-template-columns: 1fr; }
+  #tea-game .close { top: 14px; right: 14px; }
+}
